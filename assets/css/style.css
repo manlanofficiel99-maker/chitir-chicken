@@ -1212,6 +1212,22 @@ a:hover { color: #ffab5c; }
   .badge--xl { width: 132px; height: 132px; }
 }
 
+/* ---------- Téléphones et tablettes : on retire les effets coûteux ---------- */
+@media (pointer: coarse) {
+  .nav.is-solid {
+    background: rgba(11, 9, 7, 0.97);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .facade__door {
+    background:
+      linear-gradient(115deg, rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, 0.09) 42%, rgba(255, 255, 255, 0) 56%),
+      rgba(10, 12, 14, 0.72);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
