@@ -1,0 +1,43 @@
+{
+  "video": "entree-1080p.mp4 (version 2, agrandie en 1080p)",
+  "duree_s": 30.04,
+  "images_par_seconde": 24,
+  "nombre_images": 721,
+  "precision": "temps relevés sur une image toutes les 2 s, à 0,5 s près",
+  "moments": [
+    {
+      "id": "seuil",
+      "debut_s": 0,
+      "fin_s": 2.5,
+      "legende": "Le seuil, entre les portes vitrées"
+    },
+    {
+      "id": "allee",
+      "debut_s": 2.5,
+      "fin_s": 7.5,
+      "legende": "L'allée et la borne de commande"
+    },
+    {
+      "id": "alcoves",
+      "debut_s": 7.5,
+      "fin_s": 13.5,
+      "legende": "Les alcôves jaunes, de face"
+    },
+    {
+      "id": "salle",
+      "debut_s": 13.5,
+      "fin_s": 23.5,
+      "legende": "La salle, le néon Taste Revolution et le comptoir"
+    },
+    {
+      "id": "plateau",
+      "debut_s": 23.5,
+      "fin_s": 30,
+      "legende": "La table et la descente sur le plateau"
+    }
+  ],
+  "plat_plein_cadre_s": 28.5,
+  "escalier": null,
+  "coupes_cachees_s": [],
+  "note": "Aucune coupe franche. Un fondu d'environ 1 s vers 19,5-20,5 s : le néon y apparaît en double."
+}

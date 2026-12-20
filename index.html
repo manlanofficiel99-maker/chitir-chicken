@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chitir Chicken · Poulet pané à Ouaga 2000</title>
+  <meta name="description" content="Chitir Chicken (CTR Chicken) à Ouaga 2000, Ouagadougou : poulet pané croustillant, burgers grillés, buckets à partager. Ouvert 24h/24.">
+  <meta name="theme-color" content="#0b0907">
+  <meta property="og:title" content="Chitir Chicken · Poulet pané à Ouaga 2000">
+  <meta property="og:description" content="Poulet pané croustillant, burgers grillés, buckets à partager. Ouvert 24h/24 à Ouaga 2000.">
+  <meta property="og:image" content="https://manlanofficiel99-maker.github.io/chitir-chicken/assets/img/poster.jpg">
+  <meta property="og:url" content="https://manlanofficiel99-maker.github.io/chitir-chicken/">
+  <link rel="canonical" href="https://manlanofficiel99-maker.github.io/chitir-chicken/">
+  <meta property="og:type" content="restaurant">
+  <link rel="icon" href="assets/img/logo-embleme.jpg">
+  <script>document.documentElement.className = 'js';</script>
+  <link rel="preload" as="image" href="assets/img/poster-960.jpg" media="(max-width: 768px)">
+  <link rel="preload" as="image" href="assets/img/poster.jpg" media="(min-width: 769px)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#carte">Aller au contenu</a>
+
+  <!-- ============ PORTE D'ENTRÉE : la façade du restaurant ============ -->
+  <div class="gate" data-gate role="dialog" aria-modal="true" aria-label="Bienvenue chez Chitir Chicken">
+    <div class="facade">
+      <!-- L'enseigne -->
+      <div class="facade__sign">
+        <img class="badge facade__badge" src="assets/img/logo-embleme.jpg" alt="Logo CTR Chicken" width="62" height="62">
+        <p class="facade__name">
+          <span class="logo"><span class="logo__ctr">CTR</span><span class="logo__chicken">Chicken</span></span>
+          <span class="facade__tagline">Fried Chicken &amp; <em>More</em></span>
+        </p>
+      </div>
+
+      <!-- Les arches et, au centre, les portes vitrées -->
+      <div class="facade__row">
+        <div class="facade__arch" aria-hidden="true"><i class="lamp lamp--orange"></i><i class="lamp lamp--green"></i></div>
+        <div class="facade__doorway">
+          <div class="facade__inside" aria-hidden="true"></div>
+          <div class="facade__transom" aria-hidden="true"></div>
+          <div class="facade__door facade__door--left" aria-hidden="true"></div>
+          <div class="facade__door facade__door--right" aria-hidden="true"><span class="facade__entree">Entrée</span></div>
+          <div class="gate__content">
+            <p class="gate__where">Ouaga 2000 · Ouvert 24h/24</p>
+            <button class="btn gate__enter" type="button" data-enter="music" hidden>
+              <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              Entrer en musique
+            </button>
+            <button class="gate__plain" type="button" data-enter="silent">Entrer sans le son</button>
+          </div>
+        </div>
+        <div class="facade__arch" aria-hidden="true"><i class="lamp lamp--dark"></i><i class="lamp lamp--green"></i></div>
+      </div>
+
+      <div class="facade__ground" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <!-- ============ NAVIGATION ============ -->
+  <header class="nav" id="top">
+    <a class="nav__logo" href="#top" aria-label="Chitir Chicken, retour en haut de page">
+      <img class="badge" src="assets/img/logo-embleme.jpg" alt="" width="62" height="62">
+      <span class="logo"><span class="logo__ctr">CTR</span><span class="logo__chicken">Chicken</span></span>
+    </a>
+
+    <div class="nav__tools">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Activer la musique" data-sound hidden>
+        <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="nav__sound-label">Son</span>
+      </button>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu-principal">
+        <span class="nav__toggle-bars" aria-hidden="true"></span>
+        <span class="nav__toggle-label">Menu</span>
+      </button>
+    </div>
+
+    <nav class="nav__menu" id="menu-principal" aria-label="Navigation principale">
+      <ul>
+        <li><a href="#carte">La carte</a></li>
+        <li><a href="#maison">La maison</a></li>
+        <li><a href="#galerie">Galerie</a></li>
+        <li><a href="#infos">Infos</a></li>
+      </ul>
+      <a class="btn btn--pill" href="https://share.google/nYbIGWokFAup8fqWW" target="_blank" rel="noopener">Itinéraire</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ LA VISITE : vidéo pilotée par le défilement ============ -->
+    <section class="journey" id="visite" aria-label="Visite du restaurant">
+      <div class="journey__sticky">
+        <video class="journey__video" muted playsinline preload="none" disablepictureinpicture
+               poster="assets/img/poster.jpg" aria-hidden="true" tabindex="-1"></video>
+        <div class="journey__shade" aria-hidden="true"></div>
+
+        <div class="journey__panels">
+          <article class="panel panel--hero is-active" data-panel data-from="0" data-to="2.5">
+            <p class="panel__logo" aria-hidden="true"><span class="logo logo--lg"><span class="logo__ctr">CTR</span><span class="logo__chicken">Chicken</span></span></p>
+            <p class="label">Fried Chicken &amp; More · Ouaga 2000</p>
+            <h1>Le croustillant, au cœur de Ouaga&nbsp;2000.</h1>
+            <p class="panel__text">Une porte vitrée s'ouvre sur la brique rouge, le bois clair et les alcôves jaunes. Faites défiler pour entrer.</p>
+            <div class="panel__actions">
+              <a class="btn btn--gold" href="#carte">Voir la carte</a>
+              <a class="link-line" href="https://share.google/nYbIGWokFAup8fqWW" target="_blank" rel="noopener">Itinéraire</a>
+            </div>
+          </article>
+
+          <article class="panel" data-panel data-from="2.5" data-to="7.5">
+            <p class="label">I · L'allée</p>
+            <h2>Dès l'entrée, on passe commande.</h2>
+            <p class="panel__text">Une allée de carreaux de ciment, des étagères de plantes le long du béton brut et, sur son pilier, la borne de commande.</p>
+            <ul class="tags"><li>Carreaux de ciment</li><li>Plantes</li><li>Borne de commande</li></ul>
+          </article>
+
+          <article class="panel" data-panel data-from="7.5" data-to="13.5">
+            <p class="label">II · Les alcôves</p>
+            <h2>Brique rouge, alcôves jaunes.</h2>
+            <p class="panel__text">Des banquettes sous un grillage jaune, des appliques en tuyaux et des tables de bois clair : de quoi s'installer à plusieurs.</p>
+            <ul class="tags"><li>Banquettes</li><li>Grillage jaune</li><li>Appliques</li></ul>
+          </article>
+
+          <article class="panel" data-panel data-from="13.5" data-to="23.5">
+            <p class="label">III · La salle</p>
+            <h2>Sous le néon, la grande salle.</h2>
+            <p class="panel__text">« Taste Revolution » en lettres bleues sur le mur de béton, les alcôves en enfilade et, tout au fond, le comptoir.</p>
+            <ul class="tags"><li>Ouvert 24h/24</li><li>Tous les jours</li></ul>
+          </article>
+
+          <article class="panel panel--signature" data-panel data-from="23.5" data-to="31">
+            <p class="label">La signature</p>
+            <h2>Et puis, le plateau arrive.</h2>
+            <p class="panel__text">Poulet pané croustillant, pain à l'ail passé au gril, frites dorées et sauces pour tremper. À poser au milieu de la table.</p>
+            <div class="panel__actions">
+              <a class="sticker" href="#carte" aria-label="Découvrir la carte">
+                <svg class="sticker__ring" viewBox="0 0 200 200" aria-hidden="true">
+                  <defs><path id="sticker-arc" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+                  <text><textPath href="#sticker-arc" textLength="480" lengthAdjust="spacing">CROUSTILLANT • À PARTAGER • 24H/24 • </textPath></text>
+                </svg>
+                <span class="sticker__center" aria-hidden="true">Carte</span>
+              </a>
+              <a class="link-line" href="#carte">Découvrir la carte</a>
+            </div>
+          </article>
+        </div>
+
+        <ol class="rail" aria-hidden="true">
+          <li class="is-active">Le seuil</li>
+          <li>L'allée</li>
+          <li>Les alcôves</li>
+          <li>La salle</li>
+          <li>Le plateau</li>
+        </ol>
+
+        <p class="journey__hint" aria-hidden="true"><span></span>Défiler</p>
+        <p class="journey__loading" data-loading hidden>Chargement de la visite… <span data-loading-pct>0</span>&nbsp;%</p>
+        <button class="btn btn--frame journey__play" type="button" data-play hidden>Lire la visite (30 s)</button>
+        <a class="link-line journey__skip" href="#carte">Passer la visite</a>
+      </div>
+    </section>
+
+    <!-- ============ BANDEAU ============ -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span class="marquee__group"><span>Voir la carte</span><i></i><span>Chitir Chicken</span><i></i><span>Fried Chicken &amp; More</span><i></i><span>Ouvert 24h/24</span><i></i><span>Taste Revolution</span><i></i></span>
+        <span class="marquee__group"><span>Voir la carte</span><i></i><span>Chitir Chicken</span><i></i><span>Fried Chicken &amp; More</span><i></i><span>Ouvert 24h/24</span><i></i><span>Taste Revolution</span><i></i></span>
+      </div>
+    </div>
+
+    <!-- ============ LA CARTE ============ -->
+    <section class="section carte" id="carte">
+      <div class="wrap">
+        <header class="section__head">
+          <h2 class="title">La <em>carte</em></h2>
+          <p class="section__lead">Poulet pané, burgers grillés et buckets à partager. Les prix sont indiqués en francs CFA.</p>
+        </header>
+
+        <nav class="tabs" aria-label="Rubriques de la carte">
+          <a class="tab" href="#carte-burgers" aria-current="true"><span>01</span>Burgers &amp; wraps</a>
+          <a class="tab" href="#carte-buckets"><span>02</span>Buckets</a>
+          <a class="tab" href="#carte-combos"><span>03</span>Combos</a>
+          <a class="tab" href="#carte-pieces"><span>04</span>À la pièce</a>
+        </nav>
+
+        <div class="carte__panel" id="carte-burgers" data-carte>
+          <figure class="carte__figure">
+            <div class="carte__disc"><img src="assets/img/plat-3.webp" alt="Burger emballé, cornet de frites, sauces et boisson sur un plateau" width="640" height="640" loading="lazy"></div>
+            <figcaption>Burger, frites, sauces et boisson</figcaption>
+          </figure>
+          <div class="carte__list">
+            <h3 class="carte__title"><span>01</span>Burgers &amp; wraps</h3>
+            <p class="label label--muted">Grillés · servis en menu, avec frites et boisson</p>
+            <ul class="dishes">
+              <li><div class="dish"><h4>Beef Burger</h4><span class="dish__dots"></span><b>5 000 F</b></div></li>
+              <li><div class="dish"><h4>Cheeseburger</h4><span class="dish__dots"></span><b>5 500 F</b></div></li>
+              <li><div class="dish"><h4>Double Beef Burger</h4><span class="dish__dots"></span><b>5 500 F</b></div></li>
+              <li><div class="dish"><h4>Grilled Chicken Burger</h4><span class="dish__dots"></span><b>5 500 F</b></div></li>
+              <li><div class="dish"><h4>Grilled Chicken Wrap</h4><span class="dish__dots"></span><b>5 000 F</b></div></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="carte__panel" id="carte-buckets" data-carte>
+          <figure class="carte__figure">
+            <div class="carte__disc"><img src="assets/img/plat-1.webp" alt="Morceaux de poulet pané et frites sur un plateau noir" width="640" height="640" loading="lazy"></div>
+            <figcaption>Poulet pané, frites et sauces</figcaption>
+          </figure>
+          <div class="carte__list">
+            <h3 class="carte__title"><span>02</span>Buckets</h3>
+            <p class="label label--muted">Les grands formats, à poser au milieu de la table</p>
+            <ul class="dishes">
+              <li><div class="dish"><h4>Grand Mix <span class="chip">À partager</span></h4><span class="dish__dots"></span><b>11 000 F</b></div><p>Pour 2 à 3 personnes</p></li>
+              <li><div class="dish"><h4>Show Bucket <span class="chip">À partager</span></h4><span class="dish__dots"></span><b>12 000 F</b></div><p>Pour 2 à 3 personnes</p></li>
+              <li><div class="dish"><h4>Ouaga Max Bucket <span class="chip">À partager</span></h4><span class="dish__dots"></span><b>13 000 F</b></div><p>Pour 2 à 3 personnes</p></li>
+              <li><div class="dish"><h4>Dream Bucket</h4><span class="dish__dots"></span><b>13 500 F</b></div></li>
+              <li><div class="dish"><h4>Drum Sticks</h4><span class="dish__dots"></span><b>13 500 F</b></div></li>
+              <li><div class="dish"><h4>Mix Bucket</h4><span class="dish__dots"></span><b>14 500 F</b></div></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="carte__panel" id="carte-combos" data-carte>
+          <figure class="carte__figure">
+            <div class="carte__disc"><img src="assets/img/plat-4.webp" alt="Plateau de poulet pané, pain à l'ail grillé et frites" width="640" height="640" loading="lazy"></div>
+            <figcaption>Poulet pané, pain à l'ail grillé et frites</figcaption>
+          </figure>
+          <div class="carte__list">
+            <h3 class="carte__title"><span>03</span>Combos</h3>
+            <p class="label label--muted">Les plateaux complets, avec frites et boisson</p>
+            <ul class="dishes">
+              <li><div class="dish"><h4>Chicken Combo <span class="chip">Signature</span></h4><span class="dish__dots"></span><b>8 500 F</b></div><p>Cuisse, ailes épicées, tenders, salade de chou, frites, boisson</p></li>
+              <li><div class="dish"><h4>Combo hauts de cuisse</h4><span class="dish__dots"></span><b>7 000 F</b></div><p>Hauts de cuisse, tenders, frites, boisson</p></li>
+              <li><div class="dish"><h4>Tokyo Menu</h4><span class="dish__dots"></span><b>7 000 F</b></div></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="carte__panel" id="carte-pieces" data-carte>
+          <figure class="carte__figure">
+            <div class="carte__disc"><img src="assets/img/plat-8.webp" alt="Poulet pané, pain à l'ail et frites servis sur le papier de la maison" width="640" height="640" loading="lazy"></div>
+            <figcaption>Poulet pané sur le papier de la maison</figcaption>
+          </figure>
+          <div class="carte__list">
+            <h3 class="carte__title"><span>04</span>À la pièce</h3>
+            <p class="label label--muted">Pilons ou hauts de cuisse</p>
+            <ul class="dishes">
+              <li><div class="dish"><h4>1 pièce</h4><span class="dish__dots"></span><b>1 500 F</b></div></li>
+              <li><div class="dish"><h4>2 pièces</h4><span class="dish__dots"></span><b>2 500 F</b></div></li>
+              <li><div class="dish"><h4>4 pièces</h4><span class="dish__dots"></span><b>5 000 F</b></div></li>
+              <li><div class="dish"><h4>6 pièces</h4><span class="dish__dots"></span><b>7 500 F</b></div></li>
+            </ul>
+            <p class="label label--muted">Hot Bites panés</p>
+            <ul class="dishes">
+              <li><div class="dish"><h4>4 pièces</h4><span class="dish__dots"></span><b>1 500 F</b></div></li>
+              <li><div class="dish"><h4>6 pièces</h4><span class="dish__dots"></span><b>2 000 F</b></div></li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="carte__note">Prix relevés sur les écrans du comptoir, donnés à titre indicatif : ils peuvent changer. La carte complète est affichée au restaurant.</p>
+      </div>
+    </section>
+
+    <!-- ============ LA MAISON ============ -->
+    <section class="section maison" id="maison">
+      <div class="wrap">
+        <p class="label label--rule">La maison</p>
+        <h2 class="title title--xl">Un coin de croustillant, ouvert à toute <em>heure</em>.</h2>
+
+        <div class="maison__grid">
+          <div class="maison__media">
+            <div class="maison__img maison__img--a"><img src="assets/img/lieu-16.webp" alt="L'entrée du restaurant : étagères à plantes, borne de commande et alcôves au fond" width="1200" height="900" loading="lazy" data-parallax="26"></div>
+            <div class="maison__img maison__img--b"><img src="assets/img/plat-5.webp" alt="Poulet pané, pain à l'ail grillé et frites, vus de dessus" width="640" height="640" loading="lazy" data-parallax="-18"></div>
+          </div>
+          <div class="maison__body">
+            <p>À Ouaga 2000, Chitir Chicken a posé ses banquettes sous des alcôves jaunes, contre un mur de briques rouges, et allumé un néon bleu sur le béton : Taste Revolution.</p>
+            <p>Ici, on vient pour le poulet pané, croustillant dehors et tendre dedans, servi avec un pain à l'ail passé au gril, des frites et des sauces. Seul, à deux ou à toute une tablée, de jour comme de nuit.</p>
+            <blockquote class="quote">Fried Chicken <em>&amp; More.</em></blockquote>
+            <p class="label label--muted">Sur l'enseigne de la maison</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="lieux" data-slider data-numerals="roman">
+        <div class="pin" data-pin><div class="pin__sticky"><div class="pin__inner">
+        <div class="wrap lieux__head">
+          <h2 class="title title--sm">Quatre coins, une seule <em>adresse</em>.</h2>
+          <p class="counter" aria-live="polite"><b data-slider-index>I</b> / IV</p>
+        </div>
+        <ul class="slider__track lieux__track" data-slider-track tabindex="0" aria-label="Les quatre coins du restaurant">
+          <li class="lieu">
+            <div class="lieu__img"><img src="assets/img/coin-seuil.webp" alt="Le seuil : portes vitrées ouvertes sur l'allée de carreaux de ciment" width="1600" height="905" loading="lazy"></div>
+            <div class="lieu__body"><p class="lieu__num">I</p><h3>Le seuil</h3><p>Deux portes vitrées, une allée de carreaux de ciment et des étagères de plantes le long du béton brut.</p></div>
+          </li>
+          <li class="lieu">
+            <div class="lieu__img"><img src="assets/img/coin-borne.webp" alt="La borne de commande sur son pilier gris, devant les alcôves" width="1600" height="905" loading="lazy"></div>
+            <div class="lieu__body"><p class="lieu__num">II</p><h3>La borne</h3><p>Sur le pilier gris, l'écran de commande. On choisit, on valide, on s'installe.</p></div>
+          </li>
+          <li class="lieu">
+            <div class="lieu__img"><img src="assets/img/coin-alcoves.webp" alt="Les alcôves jaunes contre le mur de briques rouges" width="1600" height="905" loading="lazy"></div>
+            <div class="lieu__body"><p class="lieu__num">III</p><h3>Les alcôves</h3><p>Brique rouge, grillage jaune, appliques en tuyaux et banquettes grises : la place des grandes tablées.</p></div>
+          </li>
+          <li class="lieu">
+            <div class="lieu__img"><img src="assets/img/coin-neon_comptoir.webp" alt="Le mur de béton au néon Taste Revolution et le comptoir" width="1600" height="905" loading="lazy"></div>
+            <div class="lieu__body"><p class="lieu__num">IV</p><h3>Le néon</h3><p>« Taste Revolution » en bleu sur le béton, la carte du monde orange et, juste à côté, le comptoir.</p></div>
+          </li>
+        </ul>
+        <div class="wrap slider__foot">
+          <div class="slider__progress" aria-hidden="true"><i data-slider-progress></i></div>
+          <div class="slider__nav">
+            <button class="arrow" type="button" data-slider-prev aria-label="Coin précédent"><span aria-hidden="true">←</span></button>
+            <button class="arrow" type="button" data-slider-next aria-label="Coin suivant"><span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        </div></div></div>
+      </div>
+    </section>
+
+    <!-- ============ GALERIE ============ -->
+    <section class="section galerie" id="galerie" data-slider>
+      <div class="pin" data-pin><div class="pin__sticky"><div class="pin__inner">
+      <div class="wrap galerie__head">
+        <h2 class="title">La <em>galerie</em></h2>
+        <p class="label label--muted">Faites défiler</p>
+      </div>
+      <ul class="slider__track galerie__track" data-slider-track tabindex="0" aria-label="Photos du restaurant et des plats">
+        <li class="shot shot--square"><img src="assets/img/plat-4.webp" alt="Plateau de poulet pané, pain à l'ail et frites" width="640" height="640" loading="lazy" data-caption="Le plateau, pain à l'ail"></li>
+        <li class="shot shot--wide"><img src="assets/img/lieu-16.webp" alt="L'entrée, la borne de commande et les alcôves" width="1200" height="900" loading="lazy" data-caption="L'entrée"></li>
+        <li class="shot shot--square"><img src="assets/img/plat-1.webp" alt="Morceaux de poulet pané et frites" width="640" height="640" loading="lazy" data-caption="Poulet pané et frites"></li>
+        <li class="shot shot--tall"><img src="assets/img/lieu-18.webp" alt="Le mur de béton et son néon Taste Revolution" width="765" height="1020" loading="lazy" data-caption="Le mur néon"></li>
+        <li class="shot shot--square"><img src="assets/img/plat-8.webp" alt="Poulet pané et pain à l'ail sur le papier Taste Revolution" width="640" height="640" loading="lazy" data-caption="Sur le papier de la maison"></li>
+        <li class="shot shot--tall"><img src="assets/img/lieu-11.webp" alt="La salle et sa rangée d'alcôves jaunes" width="765" height="1020" loading="lazy" data-caption="La salle"></li>
+        <li class="shot shot--square"><img src="assets/img/mascotte.webp" alt="La mascotte en peluche de la maison, un bucket au coq rouge" width="640" height="640" loading="lazy" data-caption="La mascotte"></li>
+        <li class="shot shot--tall"><img src="assets/img/lieu-19.webp" alt="Une alcôve : grillage jaune, banquette et applique en tuyaux" width="765" height="1020" loading="lazy" data-caption="Une alcôve"></li>
+        <li class="shot shot--square"><img src="assets/img/plat-6.webp" alt="Glace italienne au chocolat dans son pot" width="640" height="640" loading="lazy" data-caption="La glace au chocolat"></li>
+      </ul>
+      <div class="wrap galerie__foot">
+        <div class="slider__progress" aria-hidden="true"><i data-slider-progress></i></div>
+        <p class="counter" aria-live="polite"><b data-slider-index>01</b> / <span data-slider-total>09</span> <span class="counter__caption" data-slider-caption>Le plateau, pain à l'ail</span></p>
+        <div class="slider__nav slider__nav--inline">
+          <button class="arrow" type="button" data-slider-prev aria-label="Photo précédente"><span aria-hidden="true">←</span></button>
+          <button class="arrow" type="button" data-slider-next aria-label="Photo suivante"><span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      </div></div></div>
+    </section>
+
+    <!-- ============ INFOS ============ -->
+    <section class="section infos" id="infos">
+      <div class="wrap infos__grid">
+        <div class="infos__intro">
+          <p class="label label--rule">Infos pratiques</p>
+          <h2 class="title title--xl">Votre table vous <em>attend</em>.</h2>
+          <p class="section__lead">La maison est ouverte jour et nuit. Poussez la porte quand la faim arrive.</p>
+          <div class="infos__actions">
+            <a class="btn btn--gold" href="https://share.google/nYbIGWokFAup8fqWW" target="_blank" rel="noopener">Itinéraire</a>
+            <a class="link-line" href="https://www.instagram.com/chitir_chicken_burkina/" target="_blank" rel="noopener">Instagram</a>
+          </div>
+        </div>
+
+        <dl class="facts">
+          <div class="fact">
+            <dt>Horaires</dt>
+            <dd><span class="fact__big">24h/24</span>Du lundi au dimanche</dd>
+          </div>
+          <div class="fact">
+            <dt>Adresse</dt>
+            <dd><span class="fact__big">Ouaga 2000</span>Ouagadougou, Burkina Faso · code Google Maps 8G76+3R2</dd>
+          </div>
+          <div class="fact">
+            <dt>Avis Google</dt>
+            <dd><span class="fact__big">4,4 / 5</span>Sur 223 avis laissés par les clients</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p class="footer__mark" aria-hidden="true"><img class="badge badge--lg" src="assets/img/logo-pastille.jpg" alt="" width="108" height="108" loading="lazy"><span class="logo logo--giant"><span class="logo__ctr">CTR</span><span class="logo__chicken">Chicken</span></span></p>
+    <div class="wrap footer__row">
+      <p>CTR Chicken · Fried Chicken &amp; More</p>
+      <ul>
+        <li><a href="#carte">La carte</a></li>
+        <li><a href="#maison">La maison</a></li>
+        <li><a href="#galerie">Galerie</a></li>
+        <li><a href="https://share.google/nYbIGWokFAup8fqWW" target="_blank" rel="noopener">Itinéraire</a></li>
+        <li><a href="https://www.instagram.com/chitir_chicken_burkina/" target="_blank" rel="noopener">Instagram</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js" defer></script>
+  <script src="assets/js/effets.js" defer></script>
+</body>
+</html>
