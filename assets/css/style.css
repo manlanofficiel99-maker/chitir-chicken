@@ -1228,6 +1228,29 @@ a:hover { color: #ffab5c; }
   }
 }
 
+/* ---------- Animations en boucle : à l'arrêt hors de l'écran ---------- */
+.is-offscreen,
+.is-offscreen * { animation-play-state: paused !important; }
+
+/* ---------- Version allégée (écrans tactiles) ---------- */
+.lite [data-reveal] {
+  transition: opacity 0.5s ease var(--d, 0ms), transform 0.5s ease var(--d, 0ms);
+}
+.lite [data-reveal="photo"],
+.lite [data-reveal="photo"].is-in { clip-path: none; }
+.lite [data-reveal="photo"] { transform: translate3d(0, 18px, 0); }
+.lite [data-reveal="photo"].is-in { transform: none; }
+.lite .sticker__ring,
+.lite .journey__hint span,
+.lite .is-playing .bars i { animation: none; }
+.lite .journey__hint span { transform: none; }
+.lite .maison__img img { scale: 1; will-change: auto; }
+.lite .carte__disc,
+.lite .carte__disc img { transition: none; }
+.lite .pin.is-pinned .lieu__img img,
+.lite .pin.is-pinned .shot img { transform: none; }
+.lite .panel__logo { filter: none; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }

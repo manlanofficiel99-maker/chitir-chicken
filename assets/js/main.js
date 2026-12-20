@@ -5,6 +5,8 @@
 
   var root = document.documentElement;
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Écran tactile : version allégée (voir la classe « lite » posée dans index.html).
+  var LITE = root.classList.contains('lite');
   var conn = navigator.connection || {};
   var saveData = conn.saveData === true || /(^|-)2g$/.test(conn.effectiveType || '');
 
@@ -215,13 +217,11 @@
   var PARTS = window.CHITIR_VIDEO_PARTS || {};
   var SMALL = 'assets/video/entree-540p.mp4';
 
-  // Sur téléphone tenu en hauteur, la visite est une suite d'images recadrées :
-  // faire avancer une vidéo image par image y est lent et peut gêner la musique.
-  var FRAMES = { base: 'assets/visite/f_', ext: '.webp', count: 361, fps: 12, w: 540, h: 810 };
-  var touchPortrait = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) &&
-    window.innerWidth / window.innerHeight <= 0.8;
+  // Sur téléphone tenu en hauteur : une vidéo légère, recadrée pour l'écran vertical.
+  var touchPortrait = LITE && window.innerWidth / window.innerHeight <= 0.8;
 
   function pickSource() {
+    if (touchPortrait) return 'assets/video/entree-mobile.mp4';
     var w = Math.max(window.innerWidth, window.innerHeight * (16 / 9));
     var px = w * Math.min(window.devicePixelRatio || 1, 2);
     if (window.innerWidth <= 768 || saveData) return 'assets/video/entree-540p.mp4';
@@ -257,132 +257,8 @@
       journey.classList.remove('is-playing');
       playBtn.textContent = 'Revoir la visite (30 s)';
     });
-  } else if (touchPortrait) {
-    initFrames();
   } else {
     initScrub();
-  }
-
-  function initFrames() {
-    var N = FRAMES.count;
-    var imgs = new Array(N);
-    var ok = new Array(N);
-    var canvas = document.createElement('canvas');
-    var pen = canvas.getContext && canvas.getContext('2d');
-    var shown = -1;
-    var target = 0, current = 0, progress = 0;
-    var ticking = false, lastFrame = 0;
-    var started = false, onScreen = false;
-
-    function name(i) { var n = String(i + 1); while (n.length < 3) n = '0' + n; return FRAMES.base + n + FRAMES.ext; }
-
-    // L'image chargée la plus proche de celle voulue.
-    function nearest(i) {
-      if (ok[i]) return i;
-      for (var d = 1; d < N; d++) {
-        if (i - d >= 0 && ok[i - d]) return i - d;
-        if (i + d < N && ok[i + d]) return i + d;
-      }
-      return -1;
-    }
-
-    function draw() {
-      var want = Math.min(N - 1, Math.max(0, Math.round(current * FRAMES.fps)));
-      var i = nearest(want);
-      if (i < 0 || i === shown) return;
-      try { pen.drawImage(imgs[i], 0, 0, FRAMES.w, FRAMES.h); } catch (e) { return; }
-      shown = i;
-      if (!onScreen) {
-        onScreen = true;
-        video.parentNode.insertBefore(canvas, video.nextSibling);
-      }
-    }
-
-    function measure() {
-      var rect = journey.getBoundingClientRect();
-      var travel = journey.offsetHeight - window.innerHeight;
-      progress = travel > 0 ? Math.min(1, Math.max(0, -rect.top / travel)) : 0;
-      target = progress * LAST_TIME;
-    }
-
-    function render(now) {
-      ticking = false;
-      var dt = lastFrame ? Math.min(1000, now - lastFrame) : 16;
-      lastFrame = now;
-      var delta = target - current;
-      current = Math.abs(delta) < 0.02 ? target : current + delta * (1 - Math.exp(-dt / 90));
-      setPanel(current);
-      if (started) draw();
-      if (Math.abs(target - current) > 0.001) schedule();
-      else lastFrame = 0;
-    }
-
-    function schedule() {
-      if (!ticking) { ticking = true; requestAnimationFrame(render); }
-    }
-
-    function onScroll() {
-      measure();
-      journey.classList.toggle('is-moving', progress > 0.012);
-      schedule();
-    }
-
-    // Ordre de chargement : d'abord une image sur 32, puis sur 16, 8, 4, 2, 1.
-    // La visite est utilisable dès le premier passage et s'affine ensuite.
-    var order = [0, N - 1];
-    var seen = {};
-    seen[0] = seen[N - 1] = true;
-    var steps = saveData ? [32, 16, 8, 4] : [32, 16, 8, 4, 2, 1];
-    steps.forEach(function (step) {
-      for (var i = 0; i < N; i += step) { if (!seen[i]) { seen[i] = true; order.push(i); } }
-    });
-    var FIRST = Math.min(order.length, Math.ceil(N / 16) + 1);
-    var next = 0, done = 0;
-
-    function loadNext() {
-      if (next >= order.length) return;
-      var i = order[next++];
-      var img = new Image();
-      img.decoding = 'async';
-      img.onload = function () { ok[i] = true; imgs[i] = img; settle(); };
-      img.onerror = function () { settle(); };
-      img.src = name(i);
-    }
-
-    function settle() {
-      done++;
-      if (done <= FIRST) loadingPct.textContent = Math.min(99, Math.round(done / FIRST * 100));
-      if (done >= FIRST) loadingEl.hidden = true;
-      if (started) draw(); // une image plus proche vient peut-être d'arriver
-      loadNext();
-    }
-
-    function begin() {
-      started = true;
-      canvas.className = 'journey__video journey__canvas';
-      canvas.setAttribute('aria-hidden', 'true');
-      canvas.width = FRAMES.w;
-      canvas.height = FRAMES.h;
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', onScroll);
-      measure();
-      current = target;
-      setPanel(current);
-      draw();
-      for (var k = 0; k < 6; k++) loadNext();
-    }
-
-    // La première image sert de test : si le téléphone ne lit pas ce format,
-    // on revient à la vidéo.
-    if (!pen) { initScrub(); return; }
-    loadingEl.hidden = false;
-    var first = new Image();
-    first.onload = function () {
-      ok[0] = true; imgs[0] = first; next = 1; done = 1;
-      begin();
-    };
-    first.onerror = function () { loadingEl.hidden = true; initScrub(); };
-    first.src = name(0);
   }
 
   function initScrub() {
@@ -392,6 +268,43 @@
     var progress = 0;    // 0..1 dans la section
     var ticking = false;
     var lastFrame = 0;
+
+    // Écran tactile : au lieu de sauter d'image en image (lent sur téléphone),
+    // la vidéo est lue normalement jusqu'au point voulu, plus ou moins vite.
+    var playTo = LITE;
+    var rate = 1;
+
+    function setRate(r) {
+      if (r === rate) return;
+      rate = r;
+      try { video.playbackRate = r; } catch (e) {}
+    }
+
+    function drive() {
+      var gap = target - video.currentTime;
+      if (gap > 6 && !video.seeking) {            // grand saut en avant
+        if (!video.paused) video.pause();
+        video.currentTime = target - 1.2;
+        return true;
+      }
+      if (gap > 0.12) {                           // en avant : on lit
+        setRate(gap > 3 ? 4 : gap > 1.5 ? 3 : gap > 0.7 ? 2 : gap > 0.3 ? 1.5 : 1);
+        if (video.paused && !video.seeking) {
+          var p = video.play();
+          if (p && p.catch) p.catch(function (err) {
+            // Lecture refusée par le navigateur : retour au pas à pas.
+            if (err && err.name === 'NotAllowedError') playTo = false;
+          });
+        }
+        return true;
+      }
+      if (!video.paused) video.pause();
+      if (gap < -0.3 && !video.seeking) {         // en arrière : un seul saut
+        video.currentTime = Math.max(0, target);
+        return true;
+      }
+      return video.seeking;
+    }
 
     function measure() {
       var rect = journey.getBoundingClientRect();
@@ -408,10 +321,13 @@
       var delta = target - current;
       current = Math.abs(delta) < 0.02 ? target : current + delta * (1 - Math.exp(-dt / 90));
       setPanel(current);
-      if (ready && !video.seeking && Math.abs(video.currentTime - current) > 0.02) {
+      var busy = false;
+      if (ready && playTo) {
+        busy = drive();
+      } else if (ready && !video.seeking && Math.abs(video.currentTime - current) > 0.02) {
         video.currentTime = current;
       }
-      if (Math.abs(target - current) > 0.001 || (ready && video.seeking)) schedule();
+      if (busy || Math.abs(target - current) > 0.001 || (ready && video.seeking)) schedule();
       else lastFrame = 0;
     }
 
@@ -444,9 +360,11 @@
     function prime() {
       var p = video.play();
       if (p && p.then) p.then(function () { video.pause(); }).catch(function () {});
-      window.removeEventListener('touchstart', prime);
+      window.removeEventListener('touchend', prime);
+      window.removeEventListener('click', prime);
     }
-    window.addEventListener('touchstart', prime, { passive: true });
+    window.addEventListener('touchend', prime, { passive: true });
+    window.addEventListener('click', prime);
 
     // On télécharge la vidéo entière avant de la piloter : chaque image est
     // alors disponible tout de suite, quel que soit le sens du défilement.
@@ -606,7 +524,7 @@
       var leave = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) { if (!en.isIntersecting) en.target.classList.remove('is-in'); });
       }, { rootMargin: '25% 0px 25% 0px', threshold: 0 });
-      blocks.forEach(function (b) { enter.observe(b); leave.observe(b); });
+      blocks.forEach(function (b) { enter.observe(b); if (!LITE) leave.observe(b); });
     } else {
       blocks.forEach(function (b) { b.classList.add('is-in'); });
     }
@@ -638,14 +556,14 @@
           current = i;
           fill = Math.min(1, Math.max(0, (line - r.top) / Math.max(1, r.height)));
         }
-        if (reduceMotion || r.bottom < -80 || r.top > vh + 80) return;
+        if (reduceMotion || LITE || r.bottom < -80 || r.top > vh + 80) return;
         // Le plat tourne et grossit légèrement pendant qu'il traverse l'écran.
         var p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
         discs[i].style.setProperty('--turn', ((p - 0.5) * 70).toFixed(1) + 'deg');
         discs[i].style.setProperty('--zoom', (0.9 + 0.1 * Math.min(1, p * 2.4)).toFixed(3));
       });
       setActive(current);
-      tabs[current].style.setProperty('--p', fill.toFixed(3));
+      if (!LITE) tabs[current].style.setProperty('--p', fill.toFixed(3));
     }
     function queue() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
     window.addEventListener('scroll', queue, { passive: true });
@@ -876,7 +794,7 @@
           track.style.transform = 'translate3d(' + (-x).toFixed(1) + 'px,0,0)';
           if (bar) bar.style.transform = 'scaleX(' + q.toFixed(4) + ')';
           // Chaque photo glisse un peu moins vite que son cadre (effet de profondeur).
-          for (var i = 0; i < items.length; i++) {
+          for (var i = 0; !LITE && i < items.length; i++) {
             var c = (offsets[i] + widths[i] / 2 - x - visible / 2) / visible;
             items[i].style.setProperty('--k', Math.max(-1, Math.min(1, c)).toFixed(3));
           }

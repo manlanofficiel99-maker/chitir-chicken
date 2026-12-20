@@ -6,6 +6,17 @@
 
   function $$(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
 
+  // Écran tactile : version allégée (moins d'éléments animés, pas de parallaxe).
+  var LITE = document.documentElement.classList.contains('lite');
+
+  // Les animations en boucle s'arrêtent quand elles sont hors de l'écran.
+  if ('IntersectionObserver' in window) {
+    var loops = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { en.target.classList.toggle('is-offscreen', !en.isIntersecting); });
+    }, { rootMargin: '80px 0px' });
+    $$('.marquee, .sticker, .journey__hint').forEach(function (el) { loops.observe(el); });
+  }
+
   /* ---------- Apparitions ---------- */
   function mark(selector, type) {
     $$(selector).forEach(function (el) {
@@ -14,7 +25,7 @@
   }
 
   // Titres découpés en mots ; l'italique doré (<em>) est conservé.
-  $$('.section .title').forEach(function (h) {
+  (LITE ? [] : $$('.section .title')).forEach(function (h) {
     var label = h.textContent.replace(/\s+/g, ' ').trim();
     var index = 0;
     function wrap(text, into, em) {
@@ -43,6 +54,7 @@
     h.setAttribute('data-reveal', 'split');
   });
 
+  if (LITE) mark('.section .title', 'up');
   mark('.maison__img, .lieu__img, .shot', 'photo');
   // La carte a ses propres animations (voir main.js) : on ne la marque pas ici.
   mark('.section__head .label, .maison .label, .galerie__head .label, .infos .label, .section__lead, ' +
@@ -57,7 +69,7 @@
       el.removeAttribute('data-reveal');
       el.classList.remove('is-in');
       el.style.removeProperty('--d');
-    }, delay + 1900);
+    }, delay + (LITE ? 900 : 1900));
   }
 
   var targets = $$('[data-reveal]');
@@ -79,6 +91,7 @@
   }
 
   /* ---------- Parallaxe et bandeau ---------- */
+  if (LITE) return;
   var parallax = $$('[data-parallax]');
   var marquee = document.querySelector('.marquee');
   var mark2 = document.querySelector('.footer__mark');
