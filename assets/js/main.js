@@ -27,7 +27,7 @@
     // Sur téléphone : un lecteur audio simple, plus robuste que le circuit Web Audio
     // (il joue même en mode silencieux sur iPhone et ne saccade pas quand la page
     // travaille). Le volume et les fondus sont déjà dans ce fichier.
-    var SRC_TAG = 'assets/audio/ambiance-tel.mp3';
+    var SRC_TAG = 'assets/audio/ambiance-lie.mp3';
     var TOUCH = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
     var VOLUME = 0.32;
     var AudioCtx = window.AudioContext || window.webkitAudioContext;
