@@ -501,7 +501,11 @@
       }).catch(direct);
     }
 
-    if (!(window.fetch && window.ReadableStream && location.protocol !== 'file:')) {
+    if (/[?&]sansvideo\b/.test(location.search)) {
+      // Page de test : la visite reste sur son image, sans vidéo.
+      loadingEl.hidden = true;
+      facts.video = 'aucune (test)';
+    } else if (!(window.fetch && window.ReadableStream && location.protocol !== 'file:')) {
       direct();
     } else if (sound.loaded) {
       // Sur téléphone, la musique passe d'abord : la vidéo ne lui prend pas la
