@@ -6,34 +6,69 @@
   <meta name="robots" content="noindex">
   <title>Test de la musique · Chitir Chicken</title>
   <style>
-    body { margin: 0; padding: 24px 20px 40px; background: #0b0907; color: #f4ece0; font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 24px 20px 48px; background: #0b0907; color: #f4ece0; font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     main { max-width: 480px; margin: 0 auto; }
     h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.2; }
-    h2 { margin: 28px 0 6px; font-size: 19px; color: #f5a623; }
+    h2 { margin: 30px 0 6px; font-size: 19px; color: #f5a623; }
     p { margin: 0 0 12px; }
     audio { display: block; width: 100%; margin: 8px 0 4px; }
+    video { display: block; width: 100%; max-height: 38vh; margin: 10px 0 0; background: #000; border-radius: 8px; object-fit: contain; }
+    button { display: block; width: 100%; min-height: 52px; margin: 8px 0 6px; padding: 12px 16px; border: 0; border-radius: 8px; background: #d5281e; color: #fff; font: inherit; font-weight: 600; }
+    button[disabled] { background: #4a4039; color: #b9ad9c; }
+    button.is-on { background: #f5a623; color: #1a1410; }
+    #stop { background: transparent; border: 1px solid #6b5f52; color: #f4ece0; margin-top: 28px; }
     .note { color: #b9ad9c; font-size: 15px; }
-    .info { margin-top: 32px; padding-top: 12px; border-top: 1px solid #3a322a; color: #b9ad9c; font: 12px/1.5 monospace; white-space: pre-wrap; word-break: break-word; }
+    .etat { margin-top: 24px; padding: 12px; border-radius: 8px; background: #1a1410; font-size: 15px; }
+    .info { margin-top: 20px; color: #b9ad9c; font: 12px/1.5 monospace; white-space: pre-wrap; word-break: break-word; }
   </style>
 </head>
 <body>
   <main>
     <h1>Test de la musique</h1>
-    <p>Cette page ne contient que la musique : pas de vidéo, pas d'animation.</p>
-    <p class="note">Pour chaque lecteur : appuyez sur lecture, écoutez 20 secondes sans toucher l'écran, puis mettez en pause.</p>
+    <p>Quatre étapes, de la plus simple à la plus proche du site. Pour chacune : lancez, écoutez 15 secondes sans toucher l'écran.</p>
+    <p class="note">Ce qui m'intéresse : <strong>à partir de quelle étape la musique hache</strong>.</p>
 
-    <h2>Musique 1</h2>
-    <audio controls loop preload="none" src="assets/audio/ambiance-tel.mp3"></audio>
-    <p class="note">Nouvelle version, faite pour le haut-parleur d'un téléphone. C'est celle du site.</p>
+    <h2>Étape 1 · La musique seule</h2>
+    <audio id="a1" controls loop preload="none" src="assets/audio/ambiance-tel.mp3"></audio>
+    <p class="note">Un lecteur ordinaire, rien d'autre. Appuyez sur lecture, puis sur pause avant de passer à l'étape 2.</p>
 
-    <h2>Musique 2</h2>
-    <audio controls loop preload="none" src="assets/audio/test-b.m4a"></audio>
-    <p class="note">Ancienne version, pour comparer.</p>
+    <h2>Étape 2 · Lancée comme sur le site</h2>
+    <button type="button" data-step="2" disabled>Chargement…</button>
+    <p class="note">La même musique, démarrée par le programme du site.</p>
+
+    <h2>Étape 3 · Avec la vidéo en pause</h2>
+    <button type="button" data-step="3" disabled>Chargement…</button>
+    <p class="note">La musique, plus la vidéo de la visite chargée mais immobile.</p>
+
+    <h2>Étape 4 · Avec la vidéo qui avance</h2>
+    <button type="button" data-step="4" disabled>Chargement…</button>
+    <p class="note">La musique, plus la vidéo de la visite en lecture.</p>
+
+    <video id="v" muted playsinline preload="none" hidden></video>
+
+    <button type="button" id="stop">Tout arrêter</button>
+
+    <p class="etat" id="etat" aria-live="polite">Aucune étape en cours.</p>
+
+    <h2>En plus · Autre format</h2>
+    <audio id="a2" controls loop preload="none" src="assets/audio/test-b.m4a"></audio>
+    <p class="note">À essayer seulement si l'étape 1 hache déjà.</p>
 
     <p class="info" id="info"></p>
   </main>
   <script>
     (function () {
+      'use strict';
+      var MUSIC = 'assets/audio/ambiance-tel.mp3';
+      var VIDEO = 'assets/video/entree-mobile.mp4';
+      var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-step]'));
+      var etat = document.getElementById('etat');
+      var video = document.getElementById('v');
+      var players = [document.getElementById('a1'), document.getElementById('a2')];
+      var labels = { 2: 'Lancer l\'étape 2', 3: 'Lancer l\'étape 3', 4: 'Lancer l\'étape 4' };
+      var tag = null, musicUrl = null, videoUrl = null, fade = 0, step = 0, videoNote = '';
+
+      // Appareil
       var c = navigator.connection || {};
       var chrome = /Chrome\/([\d.]+)/.exec(navigator.userAgent);
       var android = /Android ([\d.]+)/.exec(navigator.userAgent);
@@ -44,7 +79,123 @@
         (navigator.deviceMemory ? ' · ' + navigator.deviceMemory + ' Go' : '') +
         (c.effectiveType ? ' · réseau ' + c.effectiveType : '') +
         (c.saveData ? ' · économiseur de données' : '') +
-        '\nÉcran : ' + window.innerWidth + ' × ' + window.innerHeight + ' · densité ' + Math.round((window.devicePixelRatio || 1) * 100) / 100;
+        '\nÉcran : ' + window.innerWidth + ' × ' + window.innerHeight + ' · densité ' +
+        Math.round((window.devicePixelRatio || 1) * 100) / 100 +
+        ' · tactile ' + (window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'oui' : 'non');
+
+      // Mesures : trous dans la musique, blocages de la page.
+      var holes = 0, played = 0, blocks = 0, lastT = 0, lastWall = 0;
+      try {
+        new PerformanceObserver(function (list) { blocks += list.getEntries().length; }).observe({ entryTypes: ['longtask'] });
+      } catch (e) {}
+      function current() {
+        if (step >= 2) return tag;
+        for (var i = 0; i < players.length; i++) if (!players[i].paused) return players[i];
+        return null;
+      }
+      setInterval(function () {
+        var a = current(), now = performance.now();
+        if (a && !a.paused && !document.hidden && a.currentTime > 1) {
+          var wall = (now - lastWall) / 1000, got = a.currentTime - lastT;
+          if (lastWall && got >= 0 && wall < 2) { played += got; if (wall - got > 0.15) holes++; }
+          lastT = a.currentTime; lastWall = now;
+        } else { lastWall = 0; }
+      }, 250);
+      function reset() { holes = 0; played = 0; blocks = 0; lastWall = 0; }
+      setInterval(function () {
+        var a = current();
+        if (!a) { if (!step) etat.textContent = 'Aucune étape en cours.'; return; }
+        var name = step ? 'Étape ' + step : (a === players[0] ? 'Étape 1' : 'Autre format');
+        etat.textContent = name + ' en cours · ' + Math.round(played) + ' s jouées' +
+          (videoNote ? ' · ' + videoNote : '') +
+          ' · mesure : ' + holes + ' trou(s), ' + blocks + ' blocage(s)';
+      }, 1000);
+      players.forEach(function (p) { p.addEventListener('play', function () { stopSteps(); players.forEach(function (o) { if (o !== p) o.pause(); }); reset(); }); });
+
+      function get(url, type) {
+        return fetch(url).then(function (res) {
+          if (!res.ok) throw new Error('fichier indisponible');
+          return res.blob();
+        }).then(function (blob) { return URL.createObjectURL(new Blob([blob], { type: type })); });
+      }
+
+      // Tout est chargé d'avance, comme sur le site.
+      get(MUSIC, 'audio/mpeg').then(function (url) {
+        musicUrl = url;
+        return get(VIDEO, 'video/mp4');
+      }).then(function (url) {
+        videoUrl = url;
+        buttons.forEach(function (b) { b.disabled = false; b.textContent = labels[b.getAttribute('data-step')]; });
+      }).catch(function () {
+        etat.textContent = 'Le chargement a échoué. Rechargez la page.';
+      });
+
+      function startMusic() {
+        if (!tag) {
+          tag = new Audio();
+          tag.preload = 'auto';
+          tag.loop = true;
+          tag.src = musicUrl;
+        }
+        var level = 0;
+        tag.volume = 0;
+        tag.currentTime = 0;
+        var p = tag.play();
+        if (p && p.catch) p.catch(function () {});
+        clearInterval(fade);
+        fade = setInterval(function () {
+          level = Math.min(1, level + 0.05);
+          tag.volume = level;
+          if (level === 1) clearInterval(fade);
+        }, 50);
+      }
+
+      function stopSteps() {
+        clearInterval(fade);
+        if (tag) tag.pause();
+        video.pause();
+        video.hidden = true;
+        videoNote = '';
+        step = 0;
+        buttons.forEach(function (b) { b.classList.remove('is-on'); b.textContent = labels[b.getAttribute('data-step')]; });
+      }
+
+      function showVideo(moving) {
+        video.hidden = false;
+        video.loop = moving;
+        if (!video.src) { video.src = videoUrl; video.load(); }
+        var p = video.play();
+        if (moving) {
+          videoNote = 'vidéo en lecture';
+          if (p && p.catch) p.catch(function () { videoNote = 'vidéo refusée'; });
+        } else {
+          videoNote = 'vidéo en pause';
+          // Comme sur le site : un court démarrage, puis pause.
+          if (p && p.then) p.then(function () { if (step === 3) video.pause(); }).catch(function () {});
+        }
+      }
+
+      buttons.forEach(function (b) {
+        b.addEventListener('click', function () {
+          var n = +b.getAttribute('data-step');
+          var same = step === n;
+          players.forEach(function (p) { p.pause(); });
+          stopSteps();
+          if (same) return;
+          step = n;
+          reset();
+          b.classList.add('is-on');
+          b.textContent = 'Étape ' + n + ' en cours — appuyer pour arrêter';
+          startMusic();
+          if (n >= 3) showVideo(n === 4);
+        });
+      });
+
+      document.getElementById('stop').addEventListener('click', function () {
+        players.forEach(function (p) { p.pause(); });
+        stopSteps();
+        etat.textContent = 'Aucune étape en cours.';
+      });
     })();
   </script>
 </body>
