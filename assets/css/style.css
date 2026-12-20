@@ -665,13 +665,18 @@ a:hover { color: #ffab5c; }
   right: var(--pad);
   top: calc(var(--nav-h) + 6px);
   margin: 0;
-  color: var(--muted);
-  font-size: 0.62rem;
+  padding: 9px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(11, 9, 7, 0.78);
+  color: var(--cream);
+  font-size: 0.72rem;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
+.journey__loading[hidden] { display: none; }
 .journey__skip { position: absolute; right: var(--pad); bottom: 16px; }
 .journey__play { position: absolute; left: var(--pad); bottom: 22px; }
 

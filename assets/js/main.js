@@ -303,8 +303,19 @@
   // Sur téléphone tenu en hauteur : une vidéo légère, recadrée pour l'écran vertical.
   var touchPortrait = LITE && window.innerWidth / window.innerHeight <= 0.8;
 
+  // Deux versions légères : l'aperçu démarre la visite en quelques secondes,
+  // la 720p compacte sert aux connexions lentes et aux écrans tactiles.
+  var PREVIEW = 'assets/video/entree-apercu.mp4';
+  var LIGHT = 'assets/video/entree-720p-leger.mp4';
+  var SIZES = {};
+  SIZES['assets/video/entree-1080p.mp4'] = 47.8e6;
+  SIZES['assets/video/entree-720p.mp4'] = 29.5e6;
+  SIZES['assets/video/entree-540p.mp4'] = 17.2e6;
+  SIZES[LIGHT] = 8.8e6;
+
   function pickSource() {
     if (touchPortrait) return 'assets/video/entree-mobile.mp4';
+    if (LITE) return LIGHT;
     var w = Math.max(window.innerWidth, window.innerHeight * (16 / 9));
     var px = w * Math.min(window.devicePixelRatio || 1, 2);
     if (window.innerWidth <= 768 || saveData) return 'assets/video/entree-540p.mp4';
@@ -325,7 +336,7 @@
     journey.classList.add('is-static');
     playBtn.hidden = false;
     playBtn.addEventListener('click', function () {
-      if (!video.src) video.src = PARTS[pickSource()] ? SMALL : pickSource();
+      if (!video.src) video.src = touchPortrait ? pickSource() : LIGHT;
       if (video.paused) {
         video.play();
         journey.classList.add('is-playing');
@@ -450,33 +461,36 @@
     window.addEventListener('touchend', prime, { passive: true });
     window.addEventListener('click', prime);
 
-    // On télécharge la vidéo entière avant de la piloter : chaque image est
+    // La vidéo est téléchargée en entier avant d'être pilotée : chaque image est
     // alors disponible tout de suite, quel que soit le sens du défilement.
-    var src = pickSource();
+    // Sur ordinateur, on commence par un aperçu léger, puis on passe à la haute
+    // définition quand elle est arrivée, sans coupure.
+    var first = LITE ? pickSource() : PREVIEW;
+    var loadStart = Date.now();
     loadingEl.hidden = false;
     video.addEventListener('loadeddata', onReady);
-
-    var plan = PARTS[src];
-    var urls = [src];
-    var total = plan ? plan.size : 0;
-    if (plan) {
-      urls = [];
-      for (var n = 1; n <= plan.n; n++) urls.push(src + '.' + n + '.bin');
-    }
+    facts.video = first.split('/').pop();
 
     function direct() {
+      // Fichier ouvert depuis le disque : la meilleure version, lue directement.
+      var src = location.protocol === 'file:' ? pickSource() : first;
       video.preload = 'auto';
-      video.src = plan ? SMALL : src;
+      video.src = PARTS[src] ? SMALL : src;
       video.load();
     }
 
-    var loadStart = Date.now();
-    facts.video = src.split('/').pop();
-
-    function fetchVideo() {
-      loadStart = Date.now();
+    // Télécharge un fichier (ou ses morceaux) en mémoire.
+    function fetchBlob(src, onProgress) {
+      var plan = PARTS[src];
+      var urls = [src];
+      var total = plan ? plan.size : 0;
       var got = 0;
-      Promise.all(urls.map(function (url) {
+      var began = Date.now();
+      if (plan) {
+        urls = [];
+        for (var n = 1; n <= plan.n; n++) urls.push(src + '.' + n + '.bin');
+      }
+      return Promise.all(urls.map(function (url) {
         return fetch(url).then(function (res) {
           if (!res.ok || !res.body) throw new Error('vidéo indisponible');
           if (!plan) total = +res.headers.get('Content-Length') || 0;
@@ -487,7 +501,7 @@
               if (r.done) return chunks;
               chunks.push(r.value);
               got += r.value.length;
-              if (total) loadingPct.textContent = Math.min(99, Math.round(got / total * 100));
+              if (total && onProgress) onProgress(got / total);
               return pump();
             });
           }
@@ -496,9 +510,74 @@
       })).then(function (lists) {
         var all = [];
         lists.forEach(function (list) { all = all.concat(list); });
-        video.src = URL.createObjectURL(new Blob(all, { type: 'video/mp4' }));
+        return {
+          url: URL.createObjectURL(new Blob(all, { type: 'video/mp4' })),
+          bytes: got,
+          ms: Math.max(1, Date.now() - began)
+        };
+      });
+    }
+
+    // La meilleure version qui arrive en un temps raisonnable (débit en octets/s).
+    function pickHd(speed) {
+      if (saveData) return null;
+      var want = pickSource();
+      var list = [want];
+      if (want === 'assets/video/entree-1080p.mp4') list.push('assets/video/entree-720p.mp4');
+      list.push(LIGHT);
+      for (var i = 0; i < list.length; i++) {
+        var size = PARTS[list[i]] ? PARTS[list[i]].size : SIZES[list[i]];
+        if (size / speed <= 45) return list[i];
+      }
+      return SIZES[LIGHT] / speed <= 150 ? LIGHT : null;
+    }
+
+    // Remplace l'aperçu par la haute définition : la nouvelle vidéo est préparée
+    // à part, calée sur l'image en cours, puis mise à la place de l'ancienne.
+    function swapTo(url, name) {
+      var next = video.cloneNode(false);
+      var done = false;
+      next.removeAttribute('src');
+      next.muted = true;
+      next.preload = 'auto';
+
+      function place() {
+        if (done) return;
+        done = true;
+        var old = video;
+        next.addEventListener('seeked', schedule);
+        if (old.parentNode) old.parentNode.replaceChild(next, old);
+        video = next;
+        old.removeAttribute('src');
+        old.load();
+        facts.video = name.split('/').pop();
+        facts.hdMs = Date.now() - loadStart;
+        schedule();
+      }
+
+      next.addEventListener('loadeddata', function () {
+        next.addEventListener('seeked', place);
+        next.currentTime = Math.min(Math.max(0, current), LAST_TIME);
+        setTimeout(place, 1500);
+      });
+      next.addEventListener('error', function () { done = true; });
+      next.src = url;
+      next.load();
+    }
+
+    function fetchVideo() {
+      loadStart = Date.now();
+      fetchBlob(first, function (part) {
+        loadingPct.textContent = Math.min(99, Math.round(part * 100));
+      }).then(function (got) {
+        video.src = got.url;
         video.load();
-      }).catch(direct);
+        if (LITE) return;
+        var hd = pickHd(got.bytes / got.ms * 1000);
+        facts.hd = hd ? hd.split('/').pop() : 'aucune';
+        if (!hd) return;
+        fetchBlob(hd).then(function (file) { swapTo(file.url, hd); }).catch(function () {});
+      }, direct);
     }
 
     if (!(window.fetch && window.ReadableStream && location.protocol !== 'file:')) {
@@ -515,6 +594,7 @@
     }
 
     video.addEventListener('error', function () {
+      if (this !== video) return; // ancienne vidéo, déjà remplacée
       loadingEl.hidden = true;
       journey.classList.add('is-static');
     });
