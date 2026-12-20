@@ -14,6 +14,9 @@
   function $$(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
   function two(n) { return (n < 10 ? '0' : '') + n; }
 
+  // Quelques repères lus par l'écran de diagnostic (adresse terminée par ?diag).
+  var facts = window.CHITIR_FACTS = {};
+
   /* ======================================================================
      Musique de fond
      Les navigateurs interdisent le son sans un geste du visiteur : la porte
@@ -32,6 +35,27 @@
     var wanted = false;
     var ctx = null, gain = null, source = null, buffer = null, loading = null;
     var tag = null, fadeTimer = 0, level = 0;
+    var tagSet = false, tagWaiting = false;
+
+    // Sur téléphone, la musique est téléchargée en entier avant d'être jouée :
+    // une connexion lente ne peut plus la couper en cours de route.
+    var tagUrl = null;     // adresse du fichier en mémoire
+    var tagFetch = null;   // le fichier existe
+    var tagLoaded = null;  // le fichier est entièrement en mémoire
+    if (TOUCH && window.fetch && location.protocol !== 'file:') {
+      var asked = Date.now();
+      tagFetch = fetch(SRC_TAG).then(function (res) {
+        if (!res.ok) throw new Error('musique indisponible');
+        return res;
+      });
+      tagLoaded = tagFetch
+        .then(function (res) { return res.blob(); })
+        .then(function (blob) {
+          tagUrl = URL.createObjectURL(new Blob([blob], { type: 'audio/mpeg' }));
+          facts.musiqueMs = Date.now() - asked;
+        });
+      tagLoaded.catch(function () {});
+    }
 
     function setState(on) {
       wanted = on;
@@ -95,25 +119,74 @@
       }, 50);
     }
 
+    function playTag() {
+      var p = tag.play();
+      if (p && p.catch) p.catch(function (err) {
+        if (err && err.name === 'NotAllowedError') setState(false);
+      });
+    }
+
+    // Un dixième de seconde de silence, fabriqué sur place.
+    function silence() {
+      var n = 800, bytes = new Uint8Array(44 + n), view = new DataView(bytes.buffer);
+      function put(at, text) { for (var i = 0; i < text.length; i++) bytes[at + i] = text.charCodeAt(i); }
+      put(0, 'RIFF'); view.setUint32(4, 36 + n, true); put(8, 'WAVEfmt ');
+      view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+      view.setUint32(24, 8000, true); view.setUint32(28, 8000, true);
+      view.setUint16(32, 1, true); view.setUint16(34, 8, true);
+      put(36, 'data'); view.setUint32(40, n, true);
+      for (var k = 44; k < bytes.length; k++) bytes[k] = 128;
+      return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+    }
+
+    function startTag(src, mode) {
+      if (!tagSet) {
+        tagSet = true;
+        facts.musique = mode;
+        tag.loop = true;
+        tag.src = src;
+      }
+      if (!wanted || document.hidden) return;
+      playTag();
+      fadeTag(1);
+    }
+
     function on() {
       setState(true);
       if (AudioCtx && !TOUCH) return playWebAudio();
       if (!tag) {
-        tag = new Audio(SRC_TAG);
-        tag.loop = true;
+        tag = new Audio();
         tag.preload = 'auto';
         tag.volume = 0;
+        facts.tag = tag;
         // Certains navigateurs ignorent « loop » : on relance à la main.
         tag.addEventListener('ended', function () {
-          if (!wanted) return;
+          if (!wanted || !tagSet) return;
           tag.currentTime = 0;
-          var again = tag.play();
-          if (again && again.catch) again.catch(function () {});
+          playTag();
+        });
+        // Si le téléphone met la musique en pause de lui-même, on la relance.
+        tag.addEventListener('pause', function () {
+          if (!tagSet || !wanted || document.hidden || tag.ended) return;
+          setTimeout(function () {
+            if (wanted && !document.hidden && tag.paused) playTag();
+          }, 400);
         });
       }
-      var p = tag.play();
-      if (p && p.catch) p.catch(function () { setState(false); });
-      fadeTag(1);
+      if (tagSet) { playTag(); fadeTag(1); return; }
+      if (tagUrl) return startTag(tagUrl, 'en mémoire');
+      if (!tagLoaded) return startTag(SRC_TAG, 'en flux');
+      // Pas encore téléchargée : un court silence, lancé pendant le geste du
+      // visiteur, autorise le lecteur à démarrer tout seul dès qu'elle est prête.
+      if (!tagWaiting) {
+        tagWaiting = true;
+        tag.src = silence();
+        playTag();
+        tagLoaded.then(
+          function () { startTag(tagUrl, 'en mémoire'); },
+          function () { startTag(SRC_TAG, 'en flux'); }
+        );
+      }
     }
 
     function off() {
@@ -136,20 +209,30 @@
         if (tag) { clearInterval(fadeTimer); tag.pause(); }
       } else if (ctx) {
         ctx.resume();
-      } else if (tag) {
-        var back = tag.play();
-        if (back && back.catch) back.catch(function () { setState(false); });
+      } else if (tag && tagSet) {
+        playTag();
         fadeTag(1);
       }
     });
 
     // Le son n'est proposé que si le fichier de musique existe.
-    var available = (window.fetch && location.protocol !== 'file:')
-      ? fetch(SRC, { method: 'HEAD' }).then(function (res) { return res.ok; }).catch(function () { return false; })
-      : Promise.resolve(false);
+    var available;
+    if (tagFetch) {
+      available = tagFetch.then(function () { return true; }, function () { return false; });
+    } else if (window.fetch && location.protocol !== 'file:') {
+      available = fetch(SRC, { method: 'HEAD' }).then(function (res) { return res.ok; }).catch(function () { return false; });
+    } else {
+      available = Promise.resolve(false);
+    }
     available.then(function (ok) { if (ok && btn) btn.hidden = false; });
 
-    return { on: on, available: available };
+    var nothing = function () {};
+    return {
+      on: on,
+      available: available,
+      // Tenue quand la musique du téléphone est en mémoire (ou a échoué).
+      loaded: tagLoaded ? tagLoaded.then(nothing, nothing) : null
+    };
   })();
 
   /* ======================================================================
@@ -348,6 +431,7 @@
     function onReady() {
       if (ready) return;
       ready = true;
+      facts.videoMs = Date.now() - loadStart;
       loadingEl.hidden = true;
       if (video.duration && isFinite(video.duration)) { DURATION = video.duration; LAST_TIME = DURATION - 0.05; }
       measure();
@@ -386,7 +470,11 @@
       video.load();
     }
 
-    if (window.fetch && window.ReadableStream && location.protocol !== 'file:') {
+    var loadStart = Date.now();
+    facts.video = src.split('/').pop();
+
+    function fetchVideo() {
+      loadStart = Date.now();
       var got = 0;
       Promise.all(urls.map(function (url) {
         return fetch(url).then(function (res) {
@@ -411,8 +499,19 @@
         video.src = URL.createObjectURL(new Blob(all, { type: 'video/mp4' }));
         video.load();
       }).catch(direct);
-    } else {
+    }
+
+    if (!(window.fetch && window.ReadableStream && location.protocol !== 'file:')) {
       direct();
+    } else if (sound.loaded) {
+      // Sur téléphone, la musique passe d'abord : la vidéo ne lui prend pas la
+      // connexion. Cinq secondes d'attente au plus.
+      var begun = false;
+      var begin = function () { if (!begun) { begun = true; fetchVideo(); } };
+      sound.loaded.then(begin);
+      setTimeout(begin, 5000);
+    } else {
+      fetchVideo();
     }
 
     video.addEventListener('error', function () {
@@ -808,4 +907,11 @@
   });
 
   pinning.layout();
+
+  // Écran de diagnostic : seulement si l'adresse se termine par ?diag.
+  if (/[?&]diag\b/.test(location.search)) {
+    var diag = document.createElement('script');
+    diag.src = 'assets/js/diag.js?v=5';
+    document.body.appendChild(diag);
+  }
 })();
