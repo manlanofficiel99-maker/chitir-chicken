@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Test de la musique · Chitir Chicken</title>
+  <title>Test du son · Chitir Chicken</title>
   <style>
     body { margin: 0; padding: 24px 20px 48px; background: #0b0907; color: #f4ece0; font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     main { max-width: 480px; margin: 0 auto; }
@@ -12,38 +12,86 @@
     h2 { margin: 30px 0 6px; font-size: 19px; color: #f5a623; }
     p { margin: 0 0 12px; }
     audio { display: block; width: 100%; margin: 8px 0 4px; }
+    button { display: block; width: 100%; min-height: 52px; margin: 8px 0 6px; padding: 12px 16px; border: 0; border-radius: 8px; background: #d5281e; color: #fff; font: inherit; font-weight: 600; }
+    button.is-on { background: #f5a623; color: #1a1410; }
     .note { color: #b9ad9c; font-size: 15px; }
     .info { margin-top: 32px; padding-top: 12px; border-top: 1px solid #3a322a; color: #b9ad9c; font: 12px/1.5 monospace; white-space: pre-wrap; word-break: break-word; }
   </style>
 </head>
 <body>
   <main>
-    <h1>Test de la musique</h1>
-    <p>Trois lecteurs à écouter l'un après l'autre, une dizaine de secondes chacun.</p>
+    <h1>Test du son</h1>
+    <p>La même note tenue (12 secondes), lue de cinq façons. Écoutez chacune quelques secondes.</p>
+    <p class="note">Ce qui m'intéresse : <strong>lesquelles s'entendent sans coupure</strong>.</p>
 
-    <h2>1 · Son témoin</h2>
+    <h2>A · Format MP3</h2>
     <audio controls preload="none" src="assets/audio/temoin.mp3"></audio>
-    <p class="note">Une note tenue, parfaitement continue, pendant 12 secondes. Si elle s'entend sans coupure, votre téléphone lit bien le son.</p>
+    <p class="note">Celle que vous avez entendue coupée.</p>
 
-    <h2>2 · Nouvelle musique</h2>
-    <audio controls loop preload="none" src="assets/audio/ambiance-lie.mp3"></audio>
-    <p class="note">La musique du site, retravaillée pour être plus liée sur un téléphone.</p>
+    <h2>B · Format AAC</h2>
+    <audio controls preload="none" src="assets/audio/temoin-b.m4a"></audio>
 
-    <h2>3 · Musique d'avant</h2>
-    <audio controls loop preload="none" src="assets/audio/test-avant.mp3"></audio>
-    <p class="note">Celle que vous entendiez hachée, pour comparer.</p>
+    <h2>C · Format Opus</h2>
+    <audio controls preload="none" src="assets/audio/temoin-c.ogg"></audio>
+
+    <h2>D · Format WAV</h2>
+    <audio controls preload="none" src="assets/audio/temoin-d.wav"></audio>
+    <p class="note">Un son brut, sans aucun décodage.</p>
+
+    <h2>E · Note fabriquée par le téléphone</h2>
+    <button type="button" id="osc">Jouer la note E</button>
+    <p class="note">Aucun fichier : le téléphone produit la note lui-même.</p>
 
     <p class="info" id="info"></p>
   </main>
   <script>
     (function () {
       var players = Array.prototype.slice.call(document.querySelectorAll('audio'));
-      // Un seul lecteur à la fois.
+      var btn = document.getElementById('osc');
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      var ctx = null, nodes = [], stopTimer = 0;
+
+      function stopOsc() {
+        clearTimeout(stopTimer);
+        nodes.forEach(function (n) { try { n.stop(); } catch (e) {} });
+        nodes = [];
+        btn.classList.remove('is-on');
+        btn.textContent = 'Jouer la note E';
+      }
+
+      // Un seul son à la fois.
       players.forEach(function (p) {
         p.addEventListener('play', function () {
+          stopOsc();
           players.forEach(function (o) { if (o !== p) o.pause(); });
         });
       });
+
+      btn.addEventListener('click', function () {
+        if (nodes.length) { stopOsc(); return; }
+        if (!AudioCtx) { btn.textContent = 'Non disponible sur ce téléphone'; return; }
+        players.forEach(function (p) { p.pause(); });
+        if (!ctx) {
+          try { ctx = new AudioCtx({ latencyHint: 'playback' }); } catch (e) { ctx = new AudioCtx(); }
+        }
+        ctx.resume();
+        var gain = ctx.createGain();
+        gain.gain.value = 0;
+        gain.gain.linearRampToValueAtTime(0.12, ctx.currentTime + 0.3);
+        gain.connect(ctx.destination);
+        [440, 554.37, 659.25].forEach(function (f) {
+          var o = ctx.createOscillator();
+          o.type = 'sine';
+          o.frequency.value = f;
+          o.connect(gain);
+          o.start();
+          nodes.push(o);
+        });
+        btn.classList.add('is-on');
+        btn.textContent = 'Note E en cours — appuyer pour arrêter';
+        stopTimer = setTimeout(stopOsc, 12000);
+      });
+
       var c = navigator.connection || {};
       var chrome = /Chrome\/([\d.]+)/.exec(navigator.userAgent);
       var android = /Android ([\d.]+)/.exec(navigator.userAgent);
