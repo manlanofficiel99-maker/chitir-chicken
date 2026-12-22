@@ -58,7 +58,9 @@
   mark('.maison__img, .lieu__img, .shot', 'photo');
   // La carte a ses propres animations (voir main.js) : on ne la marque pas ici.
   mark('.section__head .label, .maison .label, .galerie__head .label, .infos .label, .section__lead, ' +
-       '.carte__note, .maison__body > *, .infos__actions, .fact, .footer__row', 'up');
+       '.carte__note, .maison__body > *, .infos__actions, .fact', 'up');
+  // Le pied de page n'est pas animé : sa dernière ligne, collée au bas de la page,
+  // n'atteindrait jamais le seuil d'apparition et resterait invisible.
 
   function reveal(el, delay) {
     el.style.setProperty('--d', delay + 'ms');

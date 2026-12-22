@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-cOneUT00uIhpKAxhSftSQk05ylSADiKTCpM92KF8Aac='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Chitir Chicken · Poulet pané à Ouaga 2000</title>
   <meta name="description" content="Chitir Chicken (CTR Chicken) à Ouaga 2000, Ouagadougou : poulet pané croustillant, burgers grillés, buckets à partager. Ouvert 24h/24.">
   <meta name="theme-color" content="#0b0907">
@@ -19,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=11">
+  <link rel="stylesheet" href="assets/css/style.css?v=12">
 </head>
 <body>
   <a class="skip-link" href="#carte">Aller au contenu</a>
@@ -85,7 +87,7 @@
         <li><a href="#galerie">Galerie</a></li>
         <li><a href="#infos">Infos</a></li>
       </ul>
-      <a class="btn btn--pill" href="https://share.google/nYbIGWokFAup8fqWW" target="_blank" rel="noopener">Itinéraire</a>
+      <a class="btn btn--pill" href="https://share.google/nYbIGWokFAup8fqWW" target="_blank" rel="noopener noreferrer">Itinéraire</a>
     </nav>
   </header>
 
@@ -105,7 +107,7 @@
             <p class="panel__text">Une porte vitrée s'ouvre sur la brique rouge, le bois clair et les alcôves jaunes. Faites défiler pour entrer.</p>
             <div class="panel__actions">
               <a class="btn btn--gold" href="#carte">Voir la carte</a>
-              <a class="link-line" href="https://share.google/nYbIGWokFAup8fqWW" target="_blank" rel="noopener">Itinéraire</a>
+              <a class="link-line" href="https://share.google/nYbIGWokFAup8fqWW" target="_blank" rel="noopener noreferrer">Itinéraire</a>
             </div>
           </article>
 
@@ -179,7 +181,7 @@
         </header>
 
         <nav class="tabs" aria-label="Rubriques de la carte">
-          <a class="tab" href="#carte-burgers" aria-current="true"><span>01</span>Burgers &amp; wraps</a>
+          <a class="tab" href="#carte-burgers" aria-current="location"><span>01</span>Burgers &amp; wraps</a>
           <a class="tab" href="#carte-buckets"><span>02</span>Buckets</a>
           <a class="tab" href="#carte-combos"><span>03</span>Combos</a>
           <a class="tab" href="#carte-pieces"><span>04</span>À la pièce</a>
@@ -356,8 +358,8 @@
           <h2 class="title title--xl">Votre table vous <em>attend</em>.</h2>
           <p class="section__lead">La maison est ouverte jour et nuit. Poussez la porte quand la faim arrive.</p>
           <div class="infos__actions">
-            <a class="btn btn--gold" href="https://share.google/nYbIGWokFAup8fqWW" target="_blank" rel="noopener">Itinéraire</a>
-            <a class="link-line" href="https://www.instagram.com/chitir_chicken_burkina/" target="_blank" rel="noopener">Instagram</a>
+            <a class="btn btn--gold" href="https://share.google/nYbIGWokFAup8fqWW" target="_blank" rel="noopener noreferrer">Itinéraire</a>
+            <a class="link-line" href="https://www.instagram.com/chitir_chicken_burkina/" target="_blank" rel="noopener noreferrer">Instagram</a>
           </div>
         </div>
 
@@ -381,19 +383,37 @@
 
   <footer class="footer">
     <p class="footer__mark" aria-hidden="true"><img class="badge badge--lg" src="assets/img/logo-pastille.jpg" alt="" width="108" height="108" loading="lazy"><span class="logo logo--giant"><span class="logo__ctr">CTR</span><span class="logo__chicken">Chicken</span></span></p>
+    <div class="wrap footer__cols">
+      <nav aria-label="Plan du site">
+        <h2 class="footer__title">Le site</h2>
+        <ul>
+          <li><a href="#carte">La carte</a></li>
+          <li><a href="#maison">La maison</a></li>
+          <li><a href="#galerie">Galerie</a></li>
+          <li><a href="#infos">Infos</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2 class="footer__title">Venir</h2>
+        <ul>
+          <li>Ouaga 2000, Ouagadougou</li>
+          <li>Ouvert 24h/24, tous les jours</li>
+          <li><a href="https://share.google/nYbIGWokFAup8fqWW" target="_blank" rel="noopener noreferrer">Itinéraire</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer__title">Suivre</h2>
+        <ul>
+          <li><a href="https://www.instagram.com/chitir_chicken_burkina/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+        </ul>
+      </div>
+    </div>
     <div class="wrap footer__row">
       <p>CTR Chicken · Fried Chicken &amp; More</p>
-      <ul>
-        <li><a href="#carte">La carte</a></li>
-        <li><a href="#maison">La maison</a></li>
-        <li><a href="#galerie">Galerie</a></li>
-        <li><a href="https://share.google/nYbIGWokFAup8fqWW" target="_blank" rel="noopener">Itinéraire</a></li>
-        <li><a href="https://www.instagram.com/chitir_chicken_burkina/" target="_blank" rel="noopener">Instagram</a></li>
-      </ul>
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=11" defer></script>
-  <script src="assets/js/effets.js?v=11" defer></script>
+  <script src="assets/js/main.js?v=12" defer></script>
+  <script src="assets/js/effets.js?v=12" defer></script>
 </body>
 </html>

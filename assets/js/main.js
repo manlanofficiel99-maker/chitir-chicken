@@ -625,9 +625,15 @@
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     $('.nav__toggle-label', toggle).textContent = open ? 'Fermer' : 'Menu';
     root.style.overflow = open ? 'hidden' : '';
+    // Menu ouvert : le clavier reste dans l'en-tête, la page derrière est inerte.
+    Array.prototype.forEach.call(document.querySelectorAll('main, .footer'), function (el) { el.inert = open; });
     updateNav();
   }
   toggle.addEventListener('click', function () { setMenu(toggle.getAttribute('aria-expanded') !== 'true'); });
+  // Fenêtre élargie menu ouvert : le bouton Menu disparaît, on referme pour rendre la page.
+  window.addEventListener('resize', function () {
+    if (toggle.getAttribute('aria-expanded') === 'true' && !toggle.offsetWidth) setMenu(false);
+  });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') { setMenu(false); toggle.focus(); }
   });
@@ -667,7 +673,7 @@
         if (i < 0) return;
         if (en.isIntersecting) {
           navLinks.forEach(function (l) { l.removeAttribute('aria-current'); });
-          navLinks[i].setAttribute('aria-current', 'true');
+          navLinks[i].setAttribute('aria-current', 'location');
         } else {
           navLinks[i].removeAttribute('aria-current');
         }
@@ -712,7 +718,7 @@
       if (i === active) return;
       active = i;
       tabs.forEach(function (t, k) {
-        if (k === i) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current');
+        if (k === i) t.setAttribute('aria-current', 'location'); else t.removeAttribute('aria-current');
         if (k !== i) t.style.removeProperty('--p');
       });
       // L'onglet actif reste visible dans la barre (elle défile sur mobile).
